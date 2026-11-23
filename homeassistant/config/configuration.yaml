@@ -1,0 +1,23 @@
+
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Recorder: retención del historial. Sin esto la DB (home-assistant_v2.db)
+# llegó a 1.2 GB con 157 días de estados; la purga nocturna (04:12) borra
+# lo más antiguo y auto_repack compacta el archivo al terminar.
+recorder:
+  purge_keep_days: 7
+  auto_purge: true
+  auto_repack: true
+  exclude:
+    entities:
+      # Latencia de un servidor Minecraft externo: 153k estados sin valor histórico
+      - sensor.samsantech_aternos_me_14781_latency

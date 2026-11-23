@@ -17,8 +17,8 @@ mariadb/backups/
 
 # Apache: htdocs/ es código de aplicaciones (proyectos con su propio repo git,
 # Se conserva solo la landing page que lista los proyectos.
-apache/htdocs/*
-!apache/htdocs/index.php
+php-apache/htdocs/*
+!php-apache/htdocs/index.php
 
 # Certificado HTTPS de Jellyfin (.pfx con clave privada), lo regenera el hook de certbot
 jellyfin/config/certs/
@@ -50,6 +50,9 @@ homeassistant/config/*
 # Mosquitto: estado y log (mosquitto.conf sí se versiona)
 homeassistant/mosquitto/data/
 homeassistant/mosquitto/log/
+# Mosquitto: archivo de usuarios/contraseñas (el que indique password_file
+# en mosquitto.conf; si se llama distinto, cambiar esta ruta)
+homeassistant/mosquitto/config/passwd
 
 # MariaDB: la base de datos
 mariadb/data/
