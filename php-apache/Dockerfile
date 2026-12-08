@@ -1,5 +1,7 @@
 # Usar la imagen base de PHP con Apache
-ARG PHP_VERSION
+# (el valor real viene de PHP_VERSION en .env; el default solo evita el
+# warning InvalidDefaultArgInFrom de BuildKit)
+ARG PHP_VERSION=8.5
 FROM php:${PHP_VERSION}-apache
 
 # Recibir argumentos de construcción
@@ -16,6 +18,10 @@ RUN a2enmod rewrite headers && \
 
 # Copiar configuración personalizada de Apache
 COPY config/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
+
+# PIE (PHP Installer for Extensions): sustituto oficial de pecl. Desde PHP 8.6
+# la imagen oficial ya no incluye pecl/pear ("pecl: not found").
+COPY --from=ghcr.io/php/pie:bin /pie /usr/bin/pie
 
 # Instalar dependencias del sistema y extensiones PHP en una sola capa
 RUN apt-get update && apt-get install -y \
@@ -34,8 +40,12 @@ RUN apt-get update && apt-get install -y \
     libmemcached-dev \
     zlib1g-dev \
     --no-install-recommends \
-    && pecl install imagick memcached \
-    && docker-php-ext-enable imagick memcached \
+    # imagick 3.8.1 y memcached 3.4.0 (últimas estables) no compilan en PHP 8.6
+    # (usan XtOffsetOf/zval_dtor, eliminados). Sus ramas master sí: se usan solo
+    # en >= 8.6. Quitar el condicional cuando salgan versiones estables con soporte.
+    && if php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);'; then EXT_VER=":dev-master"; else EXT_VER=""; fi \
+    && pie install "imagick/imagick${EXT_VER}" \
+    && pie install "php-memcached/php-memcached${EXT_VER}" \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
         bcmath \
