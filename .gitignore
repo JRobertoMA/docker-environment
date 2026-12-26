@@ -74,6 +74,13 @@ crafty-4/import/
 # MySpeed: BD de mediciones
 myspeed/data/
 
-# Claude Code local (permisos de sesión)
+# Claude Code local (permisos de sesión e instrucciones del agente)
 .claude/
 settings.local.json
+CLAUDE.md
+CLAUDE.local.md
+
+# Ajustes propios de cada equipo (deploy.sh los genera si falta algún /dev)
+docker-compose.override.yml
+# Temporales de deploy.sh si se interrumpe
+.env.tmp.*

@@ -12,11 +12,10 @@ services:
       - ./config:/config
       # Cache de Jellyfin (imágenes, transcodes temporales)
       - ./cache:/cache
-      # Bibliotecas:
-      # Rutas del host en .env. Las rutas /media/<x> DENTRO del contenedor se
-      # quedan literales: las bibliotecas de Jellyfin las tienen grabadas.
-      - ${MEDIA_DIR_1}:/media/7E7F-B293
-      - ${MEDIA_DIR_2}:/media/B9C8-6B60
+      # Biblioteca principal (ruta del host en .env). Dentro de Jellyfin: /media/1
+      # Carpetas o discos extra (MEDIA_DIR_2, _3...): opcionales, deploy.sh las
+      # añade en docker-compose.override.yml como /media/2, /media/3...
+      - ${MEDIA_DIR_1:?Define MEDIA_DIR_1 en jellyfin/.env}:/media/1
     devices:
       # GPU/DRM: hoy la aceleración por hardware está en "none" (encoding.xml)
       # y el Pi 5 no tiene encoder H.264 por hardware, pero se deja disponible
