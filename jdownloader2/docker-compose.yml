@@ -19,12 +19,11 @@ services:
       # Configuración de JDownloader
       - ./config:/config:rw
 
-      # Directorio de descargas
-      # Rutas del host en .env. Las rutas DENTRO del contenedor se quedan
-      # literales: JDownloader guarda su carpeta de descarga por defecto como
-      # /output/CFE7-52E0/Descargas/<paquete> y cambiarlas rompería los enlaces.
-      - ${DOWNLOADS_DIR_1}:/output/CFE7-52E0/Descargas:rw
-      - ${DOWNLOADS_DIR_2}:/output/D064-E750/Descargas:rw
+      # Carpeta de descargas (ruta del host en .env). Dentro: /output, la
+      # carpeta por defecto de JDownloader en esta imagen.
+      # Carpetas o discos extra (DOWNLOADS_DIR_2, _3...): opcionales, deploy.sh
+      # las añade en docker-compose.override.yml como /output-2, /output-3...
+      - ${DOWNLOADS_DIR_1:?Define DOWNLOADS_DIR_1 en jdownloader2/.env}:/output:rw
 
       # Sincronización de hora del sistema
       - /etc/localtime:/etc/localtime:ro
